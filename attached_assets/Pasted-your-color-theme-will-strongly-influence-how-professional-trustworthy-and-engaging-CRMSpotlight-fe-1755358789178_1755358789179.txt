@@ -1,0 +1,61 @@
+your color theme will strongly influence how professional, trustworthy, and engaging CRMSpotlight feels. Since you’re targeting both readers (like Medium) and job seekers/recruiters (like LinkedIn/Indeed), we want a scheme that is:
+
+Professional (trustworthy for careers & business content)
+
+Readable (high contrast, not tiring for long-form reading)
+
+Modern & Fresh (so it doesn’t look outdated like many job boards)
+
+🎨 Suggested Color Theme
+Primary Palette
+
+Primary Color: Deep Blue (#1A73E8) → Represents trust, professionalism, and tech (Google, LinkedIn also use blue).
+
+Secondary Color: Bright Teal (#00B8A9) → Adds freshness, vibrancy, and draws attention to CTA (apply, post job).
+
+Accent Color: Warm Orange (#FF7043) → Limited use for highlights, notifications, or trending tags.
+
+Neutral / Background
+
+Background: White (#FFFFFF) or Very Light Gray (#F9FAFB) → Clean, magazine-like reading experience.
+
+Text Primary: Dark Charcoal (#1E1E1E) → Softer than pure black, easy on the eyes.
+
+Text Secondary: Medium Gray (#6B7280) → For subtitles, metadata, timestamps.
+
+Borders / Dividers: Light Gray (#E5E7EB).
+
+🖱️ Tabs & Hover Styles
+Navigation Tabs (Default State):
+
+Text color: Dark Gray (#374151)
+
+Background: Transparent (on white navbar)
+
+Font weight: Medium
+
+On Hover / Active Tab:
+
+Text color: Primary Blue (#1A73E8)
+
+Underline or bottom border: 2px Primary Blue
+
+Background (optional): Very Light Blue (#E8F0FE) for a soft highlight
+
+Buttons (CTAs like “Apply Now” or “Post a Job”):
+
+Primary Button: Blue background (#1A73E8), White text → hover → Darker Blue (#1557B0)
+
+Secondary Button: Teal border (#00B8A9), Teal text → hover → Filled Teal background with white text
+
+Danger/Alert (Delete, Reject): Warm Orange (#FF7043)
+
+✅ Why this works
+
+Blue builds credibility (used by LinkedIn, Facebook, Medium’s accents).
+
+Teal makes it feel modern and lively, appealing to younger job seekers.
+
+Orange accents add energy and help highlight trending or urgent items.
+
+Neutral background keeps it clean and blog-friendly (like Medium).

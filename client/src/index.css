@@ -1,0 +1,290 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0, 0%, 100%); /* Pure White */
+  --foreground: hsl(0, 0%, 12%); /* Dark Charcoal #1E1E1E */
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(220, 13%, 18%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(220, 13%, 18%);
+  --primary: hsl(219, 86%, 52%); /* Deep Blue #1A73E8 */
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(174, 100%, 36%); /* Bright Teal #00B8A9 */
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --muted: hsl(220, 14%, 96%); /* Very Light Gray #F9FAFB */
+  --muted-foreground: hsl(220, 9%, 46%); /* Medium Gray #6B7280 */
+  --accent: hsl(14, 100%, 64%); /* Warm Orange #FF7043 */
+  --accent-foreground: hsl(0, 0%, 100%);
+  --destructive: hsl(14, 100%, 64%); /* Warm Orange for alerts */
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --border: hsl(220, 13%, 91%);
+  --input: hsl(220, 13%, 91%);
+  --ring: hsl(219, 86%, 52%);
+  --chart-1: hsl(219, 86%, 52%); /* Deep Blue */
+  --chart-2: hsl(174, 100%, 36%); /* Bright Teal */
+  --chart-3: hsl(14, 100%, 64%); /* Warm Orange */
+  --chart-4: hsl(220, 9%, 46%); /* Medium Gray */
+  --chart-5: hsl(220, 14%, 96%); /* Light Gray */
+  --sidebar: hsl(0, 0%, 100%);
+  --sidebar-foreground: hsl(220, 13%, 18%);
+  --sidebar-primary: hsl(219, 86%, 52%);
+  --sidebar-primary-foreground: hsl(0, 0%, 100%);
+  --sidebar-accent: hsl(220, 14%, 96%);
+  --sidebar-accent-foreground: hsl(220, 13%, 18%);
+  --sidebar-border: hsl(220, 13%, 91%);
+  --sidebar-ring: hsl(219, 86%, 52%);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: 'Fira Code', Menlo, Monaco, 'Courier New', monospace;
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: hsl(224, 71%, 4%);
+  --foreground: hsl(213, 31%, 91%);
+  --card: hsl(224, 71%, 4%);
+  --card-foreground: hsl(213, 31%, 91%);
+  --popover: hsl(224, 71%, 4%);
+  --popover-foreground: hsl(213, 31%, 91%);
+  --primary: hsl(219, 86%, 52%); /* Deep Blue maintained in dark mode */
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(174, 70%, 25%); /* Darker Teal for dark mode */
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --muted: hsl(215, 27%, 16%);
+  --muted-foreground: hsl(217, 10%, 64%);
+  --accent: hsl(14, 80%, 50%); /* Slightly darker orange for dark mode */
+  --accent-foreground: hsl(0, 0%, 100%);
+  --destructive: hsl(14, 80%, 50%); /* Warm orange for alerts in dark mode */
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --border: hsl(215, 27%, 16%);
+  --input: hsl(215, 27%, 16%);
+  --ring: hsl(219, 86%, 52%);
+  --chart-1: hsl(219, 86%, 52%); /* Deep Blue */
+  --chart-2: hsl(174, 70%, 45%); /* Adjusted Teal for dark mode */
+  --chart-3: hsl(14, 80%, 60%); /* Adjusted Orange for dark mode */
+  --chart-4: hsl(217, 10%, 64%); /* Medium Gray for dark mode */
+  --chart-5: hsl(215, 27%, 25%); /* Darker Gray for dark mode */
+  --sidebar: hsl(224, 71%, 4%);
+  --sidebar-foreground: hsl(213, 31%, 91%);
+  --sidebar-primary: hsl(219, 86%, 52%);
+  --sidebar-primary-foreground: hsl(0, 0%, 100%);
+  --sidebar-accent: hsl(215, 27%, 16%);
+  --sidebar-accent-foreground: hsl(210, 40%, 98%);
+  --sidebar-border: hsl(215, 27%, 16%);
+  --sidebar-ring: hsl(219, 86%, 52%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+@layer components {
+  .gradient-hero {
+    background: linear-gradient(135deg, hsl(219, 86%, 52%) 0%, hsl(219, 86%, 45%) 100%);
+  }
+
+  /* Professional Tab Styling - LinkedIn/Medium Style */
+  .professional-tabs [data-state="active"] {
+    background: hsl(219, 86%, 52%); /* Deep Blue */
+    color: hsl(0, 0%, 100%);
+    border-color: hsl(219, 86%, 52%);
+    border-bottom: 2px solid hsl(219, 86%, 52%);
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    font-weight: 500;
+  }
+
+  .professional-tabs [data-state="inactive"] {
+    background: hsl(0, 0%, 100%);
+    color: hsl(218, 11%, 31%); /* Dark Gray #374151 */
+    border-color: hsl(220, 13%, 91%);
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s ease-in-out;
+    font-weight: 500;
+  }
+
+  .professional-tabs [data-state="inactive"]:hover {
+    background: hsl(219, 100%, 98%); /* Very Light Blue #E8F0FE */
+    color: hsl(219, 86%, 52%);
+    border-bottom: 2px solid hsl(219, 86%, 52%);
+    border-color: hsl(220, 13%, 85%);
+  }
+
+  /* Professional Button Styling - Updated with new color scheme */
+  .professional-button {
+    background: hsl(219, 86%, 52%); /* Deep Blue #1A73E8 */
+    color: hsl(0, 0%, 100%);
+    border: 1px solid hsl(219, 86%, 52%);
+    transition: all 0.2s ease-in-out;
+    font-weight: 500;
+  }
+
+  .professional-button:hover {
+    background: hsl(219, 86%, 45%); /* Darker Blue #1557B0 */
+    border-color: hsl(219, 86%, 45%);
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  }
+
+  .professional-button-outline {
+    background: hsl(0, 0%, 100%);
+    color: hsl(219, 86%, 52%);
+    border: 1px solid hsl(219, 86%, 52%);
+    transition: all 0.2s ease-in-out;
+    font-weight: 500;
+  }
+
+  .professional-button-outline:hover {
+    background: hsl(219, 86%, 52%);
+    color: hsl(0, 0%, 100%);
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  }
+
+  /* CTA Buttons using Bright Teal */
+  .professional-button-cta {
+    background: hsl(174, 100%, 36%); /* Bright Teal #00B8A9 */
+    color: hsl(0, 0%, 100%);
+    border: 1px solid hsl(174, 100%, 36%);
+    transition: all 0.2s ease-in-out;
+    font-weight: 500;
+  }
+
+  .professional-button-cta:hover {
+    background: hsl(174, 100%, 30%);
+    border-color: hsl(174, 100%, 30%);
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  }
+
+  .professional-button-cta-outline {
+    background: hsl(0, 0%, 100%);
+    color: hsl(174, 100%, 36%);
+    border: 1px solid hsl(174, 100%, 36%);
+    transition: all 0.2s ease-in-out;
+    font-weight: 500;
+  }
+
+  .professional-button-cta-outline:hover {
+    background: hsl(174, 100%, 36%);
+    color: hsl(0, 0%, 100%);
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  }
+
+  /* Professional Card Styling */
+  .professional-card {
+    background: hsl(0, 0%, 100%);
+    border: 1px solid hsl(220, 13%, 91%);
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    transition: all 0.2s ease-in-out;
+  }
+
+  .professional-card:hover {
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    border-color: hsl(220, 13%, 85%);
+  }
+
+  /* Status Badge Colors */
+  .status-pending {
+    background: hsl(45, 93%, 47%);
+    color: hsl(0, 0%, 100%);
+  }
+
+  .status-approved {
+    background: hsl(142, 71%, 45%);
+    color: hsl(0, 0%, 100%);
+  }
+
+  .status-published {
+    background: hsl(219, 86%, 52%); /* Updated to new primary blue */
+    color: hsl(0, 0%, 100%);
+  }
+
+  .status-featured {
+    background: hsl(262, 83%, 58%);
+    color: hsl(0, 0%, 100%);
+  }
+
+  /* Enhanced Navigation Tab Styling - LinkedIn/Medium Style */
+  .nav-tab-default {
+    color: hsl(218, 11%, 31%); /* Dark Gray #374151 */
+    background: transparent;
+    font-weight: 500;
+    transition: all 0.3s ease-in-out;
+    border-bottom: 2px solid transparent;
+    padding: 0.75rem 1rem;
+  }
+
+  .nav-tab-active {
+    color: hsl(219, 86%, 52%); /* Primary Blue #1A73E8 */
+    border-bottom: 2px solid hsl(219, 86%, 52%);
+    background: hsl(219, 100%, 98%); /* Very Light Blue #E8F0FE */
+  }
+
+  .nav-tab-default:hover {
+    color: hsl(219, 86%, 52%);
+    background: hsl(219, 100%, 98%);
+  }
+
+  /* CTA Button Styles */
+  .cta-primary {
+    background: hsl(219, 86%, 52%); /* Blue background */
+    color: white;
+    transition: all 0.2s ease-in-out;
+  }
+
+  .cta-primary:hover {
+    background: hsl(219, 86%, 45%); /* Darker Blue #1557B0 */
+  }
+
+  .cta-secondary {
+    border: 1px solid hsl(174, 100%, 36%); /* Teal border */
+    color: hsl(174, 100%, 36%);
+    background: transparent;
+    transition: all 0.2s ease-in-out;
+  }
+
+  .cta-secondary:hover {
+    background: hsl(174, 100%, 36%);
+    color: white;
+  }
+
+  .cta-danger {
+    background: hsl(14, 100%, 64%); /* Warm Orange */
+    color: white;
+  }
+
+  /* Dark mode overrides */
+  .dark .professional-tabs [data-state="active"] {
+    background: hsl(219, 86%, 52%);
+    color: hsl(0, 0%, 100%);
+    border-color: hsl(219, 86%, 52%);
+  }
+
+  .dark .professional-tabs [data-state="inactive"] {
+    background: hsl(215, 27%, 16%);
+    color: hsl(217, 10%, 64%);
+    border-color: hsl(215, 27%, 16%);
+  }
+
+  .dark .professional-tabs [data-state="inactive"]:hover {
+    background: hsl(215, 27%, 20%);
+    color: hsl(213, 31%, 91%);
+    border-color: hsl(215, 27%, 24%);
+  }
+
+  .dark .professional-card {
+    background: hsl(224, 71%, 4%);
+    border-color: hsl(215, 27%, 16%);
+  }
+
+  .dark .professional-card:hover {
+    border-color: hsl(215, 27%, 20%);
+  }
+}

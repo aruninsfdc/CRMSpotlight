@@ -1,0 +1,169 @@
+User Roles
+
+Normal User (Reader/Writer/Job Seeker)
+
+Can sign up, log in, and manage profile.
+
+Can read news/blogs.
+
+Can write and submit posts (for review).
+
+Can upload resume, apply for jobs, and track applications.
+
+Can edit/update their own posts (if not yet published).
+
+Recruiter (Employer)
+
+Can sign up as recruiter.
+
+Can post jobs, view applicants, shortlist candidates.
+
+Can manage job listings (edit/close).
+
+Super User (Admin/Moderator)
+
+Can review submitted posts before publishing.
+
+Can publish/unpublish posts.
+
+Can view all unpublished posts in admin panel.
+
+Can manage reported content.
+
+Can manage users (ban, promote to super user, etc.).
+
+Can manage job listings across the platform.
+
+2. Core Features & Workflows
+🔹 Authentication & Profiles
+
+Sign Up / Login: Email, Google, LinkedIn.
+
+Profile Page:
+
+For normal user → resume upload, posts submitted, jobs applied.
+
+For recruiter → company info, jobs posted, applicants.
+
+Dashboard:
+
+Personalized feed of saved jobs, authored posts, etc.
+
+🔹 Blog / News Workflow
+
+Step 1: Write Post
+
+User clicks “Write Post” button.
+
+Opens composer window with:
+
+Title field
+
+Rich text editor (bold, italics, lists, links, block quotes, code snippets)
+
+Add image/video option
+
+Tags selection
+
+Step 2: Submit Post
+
+Options:
+
+Save Draft → remains in user’s profile under “My Drafts”
+
+Submit for Review → goes to Admin panel for approval
+
+Step 3: Review & Publish
+
+Super User logs in to Admin Panel
+
+Can see all Pending Posts
+
+Options:
+
+Publish → visible on site
+
+Reject/Send Back → returned to user with feedback
+
+Once published → post appears in:
+
+Public feed (News/Blogs tab)
+
+Author’s profile page
+
+Step 4: Post Management
+
+User can:
+
+Edit and republish drafts/unpublished posts.
+
+View all their published posts in profile.
+
+Admin can:
+
+Unpublish any post (moves to unpublished list).
+
+🔹 Job Workflow
+
+For Recruiters:
+
+Recruiter clicks “Post a Job”
+
+Job title, description, required CRM skills, location, salary, etc.
+
+Submit → job is live.
+
+Recruiter views applicants under Applications tab
+
+Can shortlist candidates
+
+Can download resumes
+
+For Job Seekers:
+
+Browse jobs via Jobs tab (with filters: location, remote, CRM expertise).
+
+Apply → uploads resume or uses existing profile resume.
+
+Track applications under My Applications.
+
+🔹 Admin Panel (Super User)
+
+Posts Section:
+
+Pending submissions (review, approve, reject).
+
+Published posts (with option to unpublish).
+
+Unpublished posts list.
+
+Jobs Section:
+
+Manage job postings (approve, edit, remove).
+
+Users Section:
+
+Manage normal users and recruiters.
+
+Analytics (optional):
+
+Number of published posts, daily visitors, job activity, etc.
+
+3. UI/UX Flow (Tabs & Navigation)
+Top Navigation (Public)
+
+Home | News | Blogs | Jobs | Companies | Resources | Events | Community
+
+After Login (User Dashboard)
+
+Normal User:
+
+My Profile | My Posts | Write Post | My Applications | Saved Jobs
+
+Recruiter:
+
+My Profile | Post Job | Manage Jobs | Applications | Shortlisted Candidates
+
+Super User (Admin Panel):
+
+Dashboard | Posts | Jobs | Users | Reports
