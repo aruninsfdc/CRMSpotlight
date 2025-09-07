@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertPostSchema, insertNewsSchema, insertCommentSchema, insertRatingSchema, insertCategorySchema, insertSavedPostSchema, insertFollowSchema } from "@shared/schema";
+import { insertPostSchema, insertNewsSchema, insertCommentSchema, insertRatingSchema, insertCategorySchema, insertSavedPostSchema, insertFollowSchema, insertJobSchema, insertJobApplicationSchema, insertSavedJobSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -922,6 +922,201 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating user profile:", error);
       res.status(500).json({ message: "Failed to update user profile" });
+    }
+  });
+
+  // Jobs API Routes
+  app.get('/api/jobs', async (req, res) => {
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 20;
+      const location = req.query.location as string;
+      const jobType = req.query.jobType as string;
+      const experience = req.query.experience as string;
+      const crmTools = req.query.crmTools as string;
+      const query = req.query.query as string;
+      
+      const result = await storage.getJobs({
+        page,
+        limit,
+        location,
+        jobType,
+        experience,
+        crmTools,
+        query
+      });
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching jobs:", error);
+      res.status(500).json({ message: "Failed to fetch jobs" });
+    }
+  });
+
+  app.get('/api/jobs/:id', async (req, res) => {
+    try {
+      const job = await storage.getJobById(req.params.id);
+      if (!job) {
+        return res.status(404).json({ message: "Job not found" });
+      }
+      res.json(job);
+    } catch (error) {
+      console.error("Error fetching job:", error);
+      res.status(500).json({ message: "Failed to fetch job" });
+    }
+  });
+
+  app.post('/api/jobs', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Check if user has recruiter role or is admin
+      if (user.userRole !== 'recruiter' && !user.isAdmin) {
+        return res.status(403).json({ message: "Recruiter access required" });
+      }
+
+      const jobData = insertJobSchema.parse({
+        ...req.body,
+        recruiterId: userId,
+      });
+      
+      const job = await storage.createJob(jobData);
+      res.json(job);
+    } catch (error) {
+      console.error("Error creating job:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid job data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create job" });
+    }
+  });
+
+  app.post('/api/jobs/:id/save', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const jobId = req.params.id;
+      
+      const savedJob = await storage.saveJob(userId, jobId);
+      res.json(savedJob);
+    } catch (error) {
+      console.error("Error saving job:", error);
+      res.status(500).json({ message: "Failed to save job" });
+    }
+  });
+
+  app.delete('/api/jobs/:id/save', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const jobId = req.params.id;
+      
+      await storage.unsaveJob(userId, jobId);
+      res.json({ message: "Job unsaved successfully" });
+    } catch (error) {
+      console.error("Error unsaving job:", error);
+      res.status(500).json({ message: "Failed to unsave job" });
+    }
+  });
+
+  app.post('/api/jobs/:id/apply', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const jobId = req.params.id;
+      
+      const applicationData = insertJobApplicationSchema.parse({
+        ...req.body,
+        jobId,
+        applicantId: userId,
+      });
+      
+      const application = await storage.createJobApplication(applicationData);
+      res.json(application);
+    } catch (error) {
+      console.error("Error applying to job:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid application data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to apply to job" });
+    }
+  });
+
+  app.get('/api/saved-jobs', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 20;
+      
+      const result = await storage.getSavedJobs(userId, page, limit);
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching saved jobs:", error);
+      res.status(500).json({ message: "Failed to fetch saved jobs" });
+    }
+  });
+
+  app.get('/api/my-applications', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 20;
+      
+      const result = await storage.getUserJobApplications(userId, page, limit);
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching job applications:", error);
+      res.status(500).json({ message: "Failed to fetch job applications" });
+    }
+  });
+
+  // Recruiter-specific routes
+  app.get('/api/recruiter/jobs', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user || (user.userRole !== 'recruiter' && !user.isAdmin)) {
+        return res.status(403).json({ message: "Recruiter access required" });
+      }
+      
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 20;
+      
+      const result = await storage.getRecruiterJobs(userId, page, limit);
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching recruiter jobs:", error);
+      res.status(500).json({ message: "Failed to fetch recruiter jobs" });
+    }
+  });
+
+  app.get('/api/recruiter/jobs/:id/applications', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      const jobId = req.params.id;
+      
+      if (!user || (user.userRole !== 'recruiter' && !user.isAdmin)) {
+        return res.status(403).json({ message: "Recruiter access required" });
+      }
+      
+      // Verify recruiter owns this job
+      const job = await storage.getJobById(jobId);
+      if (!job || (job.recruiterId !== userId && !user.isAdmin)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 20;
+      
+      const result = await storage.getJobApplications(jobId, page, limit);
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching job applications:", error);
+      res.status(500).json({ message: "Failed to fetch job applications" });
     }
   });
 

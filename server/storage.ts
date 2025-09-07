@@ -1027,61 +1027,256 @@ export class DatabaseStorage implements IStorage {
     return updatedNews;
   }
 
-  // Job operations (placeholder for future implementation)
-  async getJobs(): Promise<{ jobs: JobWithRecruiter[]; total: number }> {
-    // TODO: Implement job operations
-    return { jobs: [], total: 0 };
+  // Job operations
+  async getJobs(filters: {
+    page?: number;
+    limit?: number;
+    location?: string;
+    jobType?: string;
+    experience?: string;
+    crmTools?: string;
+    query?: string;
+  } = {}): Promise<{ jobs: JobWithRecruiter[]; total: number }> {
+    const {
+      page = 1,
+      limit = 20,
+      location,
+      jobType,
+      experience,
+      crmTools,
+      query
+    } = filters;
+
+    const whereConditions = [eq(jobs.isActive, true)];
+
+    // Location filter
+    if (location) {
+      whereConditions.push(sql`LOWER(${jobs.location}) LIKE ${`%${location.toLowerCase()}%`}`);
+    }
+
+    // Job type filter
+    if (jobType) {
+      whereConditions.push(eq(jobs.jobType, jobType));
+    }
+
+    // Experience filter
+    if (experience) {
+      whereConditions.push(eq(jobs.experience, experience));
+    }
+
+    // CRM tools filter
+    if (crmTools) {
+      whereConditions.push(sql`${jobs.crmTools} && ARRAY[${crmTools}]`);
+    }
+
+    // Text search in title, company, and description
+    if (query) {
+      whereConditions.push(
+        or(
+          sql`LOWER(${jobs.title}) LIKE ${`%${query.toLowerCase()}%`}`,
+          sql`LOWER(${jobs.company}) LIKE ${`%${query.toLowerCase()}%`}`,
+          sql`LOWER(${jobs.description}) LIKE ${`%${query.toLowerCase()}%`}`
+        )
+      );
+    }
+
+    const baseQuery = db
+      .select({
+        job: jobs,
+        recruiter: users,
+      })
+      .from(jobs)
+      .leftJoin(users, eq(jobs.recruiterId, users.id))
+      .where(and(...whereConditions))
+      .orderBy(desc(jobs.createdAt));
+
+    // Get total count
+    const countQuery = db
+      .select({ count: sql`count(*)` })
+      .from(jobs)
+      .where(and(...whereConditions));
+
+    const [jobsResult, countResult] = await Promise.all([
+      baseQuery.limit(limit).offset((page - 1) * limit),
+      countQuery
+    ]);
+
+    const jobsWithDetails = jobsResult.map(row => ({
+      ...row.job,
+      recruiter: row.recruiter!,
+    }));
+
+    return {
+      jobs: jobsWithDetails,
+      total: Number(countResult[0].count),
+    };
   }
 
-  async getJob(id: string): Promise<JobWithRecruiter | undefined> {
-    // TODO: Implement job operations
-    return undefined;
+  async getJobById(id: string): Promise<JobWithRecruiter | undefined> {
+    const [result] = await db
+      .select({
+        job: jobs,
+        recruiter: users,
+      })
+      .from(jobs)
+      .leftJoin(users, eq(jobs.recruiterId, users.id))
+      .where(eq(jobs.id, id));
+
+    if (!result) return undefined;
+
+    return {
+      ...result.job,
+      recruiter: result.recruiter!,
+    };
   }
 
   async createJob(job: InsertJob): Promise<Job> {
-    // TODO: Implement job operations
-    throw new Error("Job operations not implemented yet");
+    const [newJob] = await db.insert(jobs).values(job).returning();
+    return newJob;
   }
 
   async updateJob(id: string, job: Partial<InsertJob>): Promise<Job> {
-    // TODO: Implement job operations
-    throw new Error("Job operations not implemented yet");
+    const [updatedJob] = await db
+      .update(jobs)
+      .set({ ...job, updatedAt: new Date() })
+      .where(eq(jobs.id, id))
+      .returning();
+    return updatedJob;
   }
 
   async deleteJob(id: string): Promise<void> {
-    // TODO: Implement job operations
-    throw new Error("Job operations not implemented yet");
+    // Soft delete by setting isActive to false
+    await db
+      .update(jobs)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(jobs.id, id));
   }
 
-  async getJobsByRecruiter(recruiterId: string): Promise<JobWithRecruiter[]> {
-    // TODO: Implement job operations
-    return [];
+  async getRecruiterJobs(recruiterId: string, page: number = 1, limit: number = 20): Promise<{ jobs: JobWithRecruiter[]; total: number }> {
+    const baseQuery = db
+      .select({
+        job: jobs,
+        recruiter: users,
+      })
+      .from(jobs)
+      .leftJoin(users, eq(jobs.recruiterId, users.id))
+      .where(eq(jobs.recruiterId, recruiterId))
+      .orderBy(desc(jobs.createdAt));
+
+    const countQuery = db
+      .select({ count: sql`count(*)` })
+      .from(jobs)
+      .where(eq(jobs.recruiterId, recruiterId));
+
+    const [jobsResult, countResult] = await Promise.all([
+      baseQuery.limit(limit).offset((page - 1) * limit),
+      countQuery
+    ]);
+
+    const jobsWithDetails = jobsResult.map(row => ({
+      ...row.job,
+      recruiter: row.recruiter!,
+    }));
+
+    return {
+      jobs: jobsWithDetails,
+      total: Number(countResult[0].count),
+    };
   }
 
-  // Job application operations (placeholder for future implementation)
-  async getJobApplications(): Promise<JobApplicationWithDetails[]> {
-    // TODO: Implement job application operations
-    return [];
+  // Job application operations
+  async getJobApplications(jobId: string, page: number = 1, limit: number = 20): Promise<{ applications: JobApplicationWithDetails[]; total: number }> {
+    const baseQuery = db
+      .select({
+        application: jobApplications,
+        job: jobs,
+        recruiter: {
+          id: users.id,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          email: users.email,
+        },
+        applicant: {
+          id: users.id,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          email: users.email,
+        },
+      })
+      .from(jobApplications)
+      .leftJoin(jobs, eq(jobApplications.jobId, jobs.id))
+      .leftJoin(users, eq(jobs.recruiterId, users.id))
+      .leftJoin(users, eq(jobApplications.applicantId, users.id))
+      .where(eq(jobApplications.jobId, jobId))
+      .orderBy(desc(jobApplications.appliedAt));
+
+    const countQuery = db
+      .select({ count: sql`count(*)` })
+      .from(jobApplications)
+      .where(eq(jobApplications.jobId, jobId));
+
+    const [applicationsResult, countResult] = await Promise.all([
+      baseQuery.limit(limit).offset((page - 1) * limit),
+      countQuery
+    ]);
+
+    const applicationsWithDetails = applicationsResult.map(row => ({
+      ...row.application,
+      job: {
+        ...row.job!,
+        recruiter: row.recruiter!,
+      },
+      applicant: row.applicant!,
+    }));
+
+    return {
+      applications: applicationsWithDetails,
+      total: Number(countResult[0].count),
+    };
   }
 
   async getJobApplication(id: string): Promise<JobApplicationWithDetails | undefined> {
-    // TODO: Implement job application operations
-    return undefined;
+    const [result] = await db
+      .select({
+        application: jobApplications,
+        job: jobs,
+        recruiter: users,
+        applicant: users,
+      })
+      .from(jobApplications)
+      .leftJoin(jobs, eq(jobApplications.jobId, jobs.id))
+      .leftJoin(users, eq(jobs.recruiterId, users.id))
+      .leftJoin(users, eq(jobApplications.applicantId, users.id))
+      .where(eq(jobApplications.id, id));
+
+    if (!result) return undefined;
+
+    return {
+      ...result.application,
+      job: {
+        ...result.job!,
+        recruiter: result.recruiter!,
+      },
+      applicant: result.applicant!,
+    };
   }
 
   async createJobApplication(application: InsertJobApplication): Promise<JobApplication> {
-    // TODO: Implement job application operations
-    throw new Error("Job application operations not implemented yet");
+    const [newApplication] = await db.insert(jobApplications).values(application).returning();
+    return newApplication;
   }
 
   async updateJobApplicationStatus(id: string, status: string): Promise<JobApplication> {
-    // TODO: Implement job application operations
-    throw new Error("Job application operations not implemented yet");
+    const [updatedApplication] = await db
+      .update(jobApplications)
+      .set({ status, statusUpdatedAt: new Date() })
+      .where(eq(jobApplications.id, id))
+      .returning();
+    return updatedApplication;
   }
 
   async deleteJobApplication(id: string): Promise<void> {
-    // TODO: Implement job application operations
-    throw new Error("Job application operations not implemented yet");
+    await db.delete(jobApplications).where(eq(jobApplications.id, id));
   }
 
   // User profile operations (placeholder for future implementation)
@@ -1100,25 +1295,102 @@ export class DatabaseStorage implements IStorage {
     throw new Error("User profile operations not implemented yet");
   }
 
-  // Saved jobs operations (placeholder for future implementation)
-  async getSavedJobs(userId: string): Promise<JobWithRecruiter[]> {
-    // TODO: Implement saved jobs operations
-    return [];
+  async getUserJobApplications(userId: string, page: number = 1, limit: number = 20): Promise<{ applications: JobApplicationWithDetails[]; total: number }> {
+    const baseQuery = db
+      .select({
+        application: jobApplications,
+        job: jobs,
+        recruiter: users,
+      })
+      .from(jobApplications)
+      .leftJoin(jobs, eq(jobApplications.jobId, jobs.id))
+      .leftJoin(users, eq(jobs.recruiterId, users.id))
+      .where(eq(jobApplications.applicantId, userId))
+      .orderBy(desc(jobApplications.appliedAt));
+
+    const countQuery = db
+      .select({ count: sql`count(*)` })
+      .from(jobApplications)
+      .where(eq(jobApplications.applicantId, userId));
+
+    const [applicationsResult, countResult] = await Promise.all([
+      baseQuery.limit(limit).offset((page - 1) * limit),
+      countQuery
+    ]);
+
+    const applicationsWithDetails = applicationsResult.map(row => ({
+      ...row.application,
+      job: {
+        ...row.job!,
+        recruiter: row.recruiter!,
+      },
+      applicant: { id: userId } as any, // Will be filled by the API
+    }));
+
+    return {
+      applications: applicationsWithDetails,
+      total: Number(countResult[0].count),
+    };
   }
 
-  async isSavedJob(userId: string, jobId: string): Promise<boolean> {
-    // TODO: Implement saved jobs operations
-    return false;
+  // Saved jobs operations
+  async getSavedJobs(userId: string, page: number = 1, limit: number = 20): Promise<{ jobs: JobWithRecruiter[]; total: number }> {
+    const baseQuery = db
+      .select({
+        job: jobs,
+        recruiter: users,
+      })
+      .from(savedJobs)
+      .leftJoin(jobs, eq(savedJobs.jobId, jobs.id))
+      .leftJoin(users, eq(jobs.recruiterId, users.id))
+      .where(eq(savedJobs.userId, userId))
+      .orderBy(desc(savedJobs.createdAt));
+
+    const countQuery = db
+      .select({ count: sql`count(*)` })
+      .from(savedJobs)
+      .where(eq(savedJobs.userId, userId));
+
+    const [jobsResult, countResult] = await Promise.all([
+      baseQuery.limit(limit).offset((page - 1) * limit),
+      countQuery
+    ]);
+
+    const jobsWithDetails = jobsResult.map(row => ({
+      ...row.job!,
+      recruiter: row.recruiter!,
+    }));
+
+    return {
+      jobs: jobsWithDetails,
+      total: Number(countResult[0].count),
+    };
   }
 
   async saveJob(userId: string, jobId: string): Promise<SavedJob> {
-    // TODO: Implement saved jobs operations
-    throw new Error("Saved jobs operations not implemented yet");
+    const [savedJob] = await db.insert(savedJobs).values({
+      userId,
+      jobId,
+    }).returning();
+    return savedJob;
   }
 
   async unsaveJob(userId: string, jobId: string): Promise<void> {
-    // TODO: Implement saved jobs operations
-    throw new Error("Saved jobs operations not implemented yet");
+    await db.delete(savedJobs)
+      .where(and(
+        eq(savedJobs.userId, userId),
+        eq(savedJobs.jobId, jobId)
+      ));
+  }
+
+  // Helper method to check if a job is saved by user
+  async isSavedJob(userId: string, jobId: string): Promise<boolean> {
+    const [result] = await db.select().from(savedJobs)
+      .where(and(
+        eq(savedJobs.userId, userId),
+        eq(savedJobs.jobId, jobId)
+      ));
+    return !!result;
   }
 
   // Additional post methods
@@ -1133,7 +1405,7 @@ export class DatabaseStorage implements IStorage {
         post: posts,
         author: users,
         category: categories,
-        commentCount: count(comments.id),
+        commentCount: sql<number>`count(${comments.id})`,
       })
       .from(posts)
       .leftJoin(users, eq(posts.authorId, users.id))
