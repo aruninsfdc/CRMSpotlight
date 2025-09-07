@@ -1,0 +1,39 @@
+
+
+1. Blog / Post Submission
+Prompt:
+Implement a post submission system.
+* Logged-in users can click “Write Post” to open a composer.
+* Composer must include Title, Content (rich text editor), Add Image, Tags.
+* User can Save as Draft OR Submit for Review.
+* Submitted posts go into the Admin Panel → Pending Posts list.
+* Super User/Admin can Review → Approve/Publish OR Reject.
+* Published posts appear on News/Blogs and the author’s profile.
+* Super User can Unpublish any post later.
+* Normal users can edit & resubmit drafts/unpublished posts.
+* Fix current issue: “Failed to save post” → Ensure posts are saved in the database correctly with a status: Draft, Pending, Published, Unpublished.
+
+2. CRM Career Hub (Jobs Section)
+Prompt:
+Build a CRM Career Hub with the following tabs:
+1. Browse Jobs – list all jobs with filters (location, remote, CRM tool expertise, experience level).
+2. Post a Job – for recruiters. Form should have job title, description, location, salary, required skills. Save job to database.
+3. Saved Jobs – allow logged-in users to bookmark jobs. Bookmarked jobs appear in this tab.
+4. My Applications (optional) – show jobs the user has applied to and their status.
+* Recruiters should be able to view applicants and shortlist candidates.
+* Shortlisted candidates should appear in a recruiter-only tab: Shortlisted.
+* Fix current issue: ensure Browse Jobs, Post a Job, Saved Jobs tabs are working and pulling data correctly from the database.
+
+3. Daily AI-Generated CRM News
+Prompt:
+Add a new Daily AI News tab in the navigation bar.
+* This should automatically generate daily CRM industry news articles using an AI model.
+* Each article should include: headline, summary, full article text, image.
+* Save these AI-generated posts in a separate “AI News” category in the database.
+* Users can read AI News just like normal posts, but they cannot edit/submit these.
+* Super User/Admin should be able to delete or unpublish AI news if needed.
+* AI News should refresh automatically every 24 hours (cron job / scheduled task).
+
+4. Navigation & Tabs
+Prompt:
+Ensure the top navigation has the following tabs:

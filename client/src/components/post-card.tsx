@@ -10,9 +10,10 @@ interface PostCardProps {
 }
 
 export function PostCard({ post, featured = false }: PostCardProps) {
-  const formatDate = (dateString: string | null) => {
+  const formatDate = (dateString: string | null | Date) => {
     if (!dateString) return 'Unknown date';
-    return new Date(dateString).toLocaleDateString('en-US', {
+    const date = typeof dateString === 'string' ? new Date(dateString) : dateString;
+    return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -64,7 +65,7 @@ export function PostCard({ post, featured = false }: PostCardProps) {
           )}
           
           <div className="flex items-center justify-between">
-            <RatingDisplay rating={post.averageRating} count={post.ratingCount} />
+            <RatingDisplay rating={post.averageRating || 0} count={post.ratingCount || 0} />
             <div className="flex items-center space-x-4 text-sm text-muted-foreground">
               <div className="flex items-center space-x-1">
                 <MessageCircle className="h-4 w-4" />
@@ -110,7 +111,7 @@ export function PostCard({ post, featured = false }: PostCardProps) {
           )}
           
           <div className="flex items-center justify-between">
-            <RatingDisplay rating={post.averageRating} count={post.ratingCount} size="sm" />
+            <RatingDisplay rating={post.averageRating || 0} count={post.ratingCount || 0} size="sm" />
             <div className="flex items-center space-x-3 text-xs text-muted-foreground">
               <div className="flex items-center space-x-1">
                 <MessageCircle className="h-4 w-4" />
