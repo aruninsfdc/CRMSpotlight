@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { 
   Bold, Italic, Underline, List, ListOrdered, Quote, Link, Image, 
   Type, AlignLeft, AlignCenter, AlignRight, Undo, Redo, Save, Eye, 
-  Send, X, Plus, Heading1, Heading2, Heading3, Code, Strikethrough
+  Send, X, Plus, Heading1, Heading2, Heading3, Code, Strikethrough, Hash
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -26,6 +26,7 @@ const postFormSchema = z.object({
   excerpt: z.string().optional(),
   content: z.string().min(1, "Content is required"),
   imageUrl: z.string().url().optional().or(z.literal("")),
+  tags: z.array(z.string()).optional(),
   categoryId: z.string().optional(),
   featured: z.boolean().default(false),
   published: z.boolean().default(true),
@@ -43,6 +44,8 @@ interface RichPostEditorProps {
 export function RichPostEditor({ isOpen, onClose, post, onSuccess }: RichPostEditorProps) {
   const [activeTools, setActiveTools] = useState<Set<string>>(new Set());
   const [imageUrl, setImageUrl] = useState("");
+  const [currentTag, setCurrentTag] = useState("");
+  const [tags, setTags] = useState<string[]>(post?.tags || []);
   const contentRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -65,6 +68,7 @@ export function RichPostEditor({ isOpen, onClose, post, onSuccess }: RichPostEdi
       excerpt: post?.excerpt || "",
       content: post?.content || "",
       imageUrl: post?.imageUrl || "",
+      tags: post?.tags || [],
       categoryId: post?.categoryId || "",
       featured: post?.featured || false,
       published: post?.published || true,
@@ -111,6 +115,21 @@ export function RichPostEditor({ isOpen, onClose, post, onSuccess }: RichPostEdi
       execCommand("insertImage", imageUrl);
       setImageUrl("");
     }
+  };
+
+  const addTag = () => {
+    if (currentTag && !tags.includes(currentTag)) {
+      const newTags = [...tags, currentTag];
+      setTags(newTags);
+      form.setValue("tags", newTags);
+      setCurrentTag("");
+    }
+  };
+
+  const removeTag = (tagToRemove: string) => {
+    const newTags = tags.filter(tag => tag !== tagToRemove);
+    setTags(newTags);
+    form.setValue("tags", newTags);
   };
 
   const handleSubmit = async (data: PostFormData) => {
@@ -223,6 +242,47 @@ export function RichPostEditor({ isOpen, onClose, post, onSuccess }: RichPostEdi
               placeholder="Brief description of your post..."
               {...form.register("excerpt")}
             />
+          </div>
+
+          {/* Tags Section */}
+          <div>
+            <label className="text-sm font-medium mb-2 block">Tags</label>
+            <div className="flex gap-2 mb-2">
+              <Input
+                placeholder="Add a tag..."
+                value={currentTag}
+                onChange={(e) => setCurrentTag(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addTag();
+                  }
+                }}
+                className="flex-1"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={addTag}
+                disabled={!currentTag || tags.includes(currentTag)}
+              >
+                <Hash className="h-4 w-4 mr-1" />
+                Add
+              </Button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {tags.map((tag) => (
+                <Badge
+                  key={tag}
+                  variant="secondary"
+                  className="cursor-pointer"
+                  onClick={() => removeTag(tag)}
+                >
+                  {tag}
+                  <X className="h-3 w-3 ml-1" />
+                </Badge>
+              ))}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

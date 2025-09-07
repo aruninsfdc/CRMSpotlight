@@ -57,6 +57,7 @@ export const posts = pgTable("posts", {
   excerpt: text("excerpt"),
   content: text("content").notNull(),
   imageUrl: varchar("image_url"),
+  tags: text("tags").array(), // Array of tags
   authorId: varchar("author_id").notNull().references(() => users.id),
   categoryId: varchar("category_id").references(() => categories.id),
   featured: boolean("featured").default(false),
