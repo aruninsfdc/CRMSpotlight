@@ -152,7 +152,7 @@ export default function Home() {
                 </div>
               ) : (
                 <div className="space-y-6">
-                  {filteredPosts.map((post) => (
+                  {filteredPosts.map((post: PostWithAuthorAndCategory) => (
                     <Card key={post.id} className="overflow-hidden hover:shadow-lg transition-shadow">
                       <div className="md:flex">
                         {/* Image Section */}
@@ -176,7 +176,7 @@ export default function Home() {
                             )}
                             <div className="flex items-center gap-1 text-xs text-muted-foreground">
                               <Calendar className="h-3 w-3" />
-                              {format(new Date(post.createdAt), "MMM d, yyyy")}
+                              {format(new Date(post.createdAt || Date.now()), "MMM d, yyyy")}
                             </div>
                           </div>
                           
