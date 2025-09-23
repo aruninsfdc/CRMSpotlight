@@ -131,6 +131,21 @@ export const news = pgTable("news", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// AI-generated news table
+export const aiNews = pgTable("ai_news", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: varchar("title").notNull(),
+  slug: varchar("slug").notNull().unique(),
+  excerpt: text("excerpt"),
+  content: text("content").notNull(),
+  imageUrl: varchar("image_url"),
+  topic: varchar("topic").notNull(), // CRM topic focus
+  published: boolean("published").default(true),
+  featured: boolean("featured").default(false),
+  generatedAt: timestamp("generated_at").defaultNow(),
+  publishedAt: timestamp("published_at").defaultNow(),
+});
+
 // Job listings table
 export const jobs = pgTable("jobs", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -237,6 +252,8 @@ export const newsRelations = relations(news, ({ one }) => ({
     references: [users.id],
   }),
 }));
+
+export const aiNewsRelations = relations(aiNews, ({ }) => ({}));
 
 export const jobsRelations = relations(jobs, ({ one, many }) => ({
   recruiter: one(users, {
@@ -376,6 +393,12 @@ export const insertNewsSchema = createInsertSchema(news).omit({
   updatedAt: true,
 });
 
+export const insertAiNewsSchema = createInsertSchema(aiNews).omit({
+  id: true,
+  generatedAt: true,
+  publishedAt: true,
+});
+
 export const insertJobSchema = createInsertSchema(jobs).omit({
   id: true,
   createdAt: true,
@@ -425,6 +448,8 @@ export type InsertPost = z.infer<typeof insertPostSchema>;
 export type Post = typeof posts.$inferSelect;
 export type InsertNews = z.infer<typeof insertNewsSchema>;
 export type News = typeof news.$inferSelect;
+export type InsertAiNews = z.infer<typeof insertAiNewsSchema>;
+export type AiNews = typeof aiNews.$inferSelect;
 export type InsertJob = z.infer<typeof insertJobSchema>;
 export type Job = typeof jobs.$inferSelect;
 export type InsertJobApplication = z.infer<typeof insertJobApplicationSchema>;
