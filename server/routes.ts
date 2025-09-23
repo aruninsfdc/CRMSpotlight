@@ -256,8 +256,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
 
+      // Handle empty categoryId by converting to null
+      const bodyData = { ...req.body };
+      if (bodyData.categoryId === "") {
+        bodyData.categoryId = null;
+      }
+
       const postData = insertPostSchema.parse({
-        ...req.body,
+        ...bodyData,
         authorId: userId,
         status: user.isAdmin ? "approved" : "pending",
         published: user.isAdmin ? true : false,
@@ -283,7 +289,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Admin access required" });
       }
 
-      const postData = insertPostSchema.partial().parse(req.body);
+      // Handle empty categoryId by converting to null
+      const bodyData = { ...req.body };
+      if (bodyData.categoryId === "") {
+        bodyData.categoryId = null;
+      }
+      
+      const postData = insertPostSchema.partial().parse(bodyData);
       const post = await storage.updatePost(req.params.id, postData);
       res.json(post);
     } catch (error) {
