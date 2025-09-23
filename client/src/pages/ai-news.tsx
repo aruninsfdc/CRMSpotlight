@@ -131,7 +131,7 @@ export default function AiNewsPage() {
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <Calendar className="h-3 w-3" />
                       {format(new Date(news.publishedAt), "MMM d, yyyy")}
-                      <Badge variant="outline" size="sm" className="ml-2">
+                      <Badge variant="outline" className="ml-2 text-xs">
                         <Sparkles className="h-3 w-3 mr-1" />
                         AI Generated
                       </Badge>

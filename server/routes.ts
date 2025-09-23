@@ -1027,7 +1027,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/jobs/:id', async (req, res) => {
     try {
-      const job = await storage.getJobById(req.params.id);
+      const job = await storage.getJob(req.params.id);
       if (!job) {
         return res.status(404).json({ message: "Job not found" });
       }
@@ -1154,11 +1154,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Recruiter access required" });
       }
       
-      const page = parseInt(req.query.page as string) || 1;
-      const limit = parseInt(req.query.limit as string) || 20;
-      
-      const result = await storage.getRecruiterJobs(userId, page, limit);
-      res.json(result);
+      const jobsData = await storage.getJobsByRecruiter(userId);
+      res.json({ jobs: jobsData, total: jobsData.length });
     } catch (error) {
       console.error("Error fetching recruiter jobs:", error);
       res.status(500).json({ message: "Failed to fetch recruiter jobs" });
@@ -1176,7 +1173,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Verify recruiter owns this job
-      const job = await storage.getJobById(jobId);
+      const job = await storage.getJob(jobId);
       if (!job || (job.recruiterId !== userId && !user.isAdmin)) {
         return res.status(403).json({ message: "Access denied" });
       }

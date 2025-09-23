@@ -118,7 +118,15 @@ export interface IStorage {
   getAiNewsByDateRange(startDate: Date, endDate: Date): Promise<AiNews[]>;
 
   // Job operations
-  getJobs(page?: number, limit?: number, search?: string, jobType?: string, experience?: string, isActive?: boolean): Promise<{ jobs: JobWithRecruiter[]; total: number }>;
+  getJobs(filters?: {
+    page?: number;
+    limit?: number;
+    location?: string;
+    jobType?: string;
+    experience?: string;
+    crmTools?: string;
+    query?: string;
+  }): Promise<{ jobs: JobWithRecruiter[]; total: number }>;
   getJob(id: string): Promise<JobWithRecruiter | undefined>;
   createJob(job: InsertJob): Promise<Job>;
   updateJob(id: string, job: Partial<InsertJob>): Promise<Job>;
@@ -126,7 +134,7 @@ export interface IStorage {
   getJobsByRecruiter(recruiterId: string): Promise<JobWithRecruiter[]>;
 
   // Job application operations
-  getJobApplications(jobId?: string, applicantId?: string): Promise<JobApplicationWithDetails[]>;
+  getJobApplications(jobId: string, page?: number, limit?: number): Promise<{ applications: JobApplicationWithDetails[]; total: number }>;
   getJobApplication(id: string): Promise<JobApplicationWithDetails | undefined>;
   createJobApplication(application: InsertJobApplication): Promise<JobApplication>;
   updateJobApplicationStatus(id: string, status: string): Promise<JobApplication>;
@@ -138,7 +146,7 @@ export interface IStorage {
   updateUserProfile(userId: string, profile: Partial<InsertUserProfile>): Promise<UserProfile>;
 
   // Saved jobs operations
-  getSavedJobs(userId: string): Promise<JobWithRecruiter[]>;
+  getSavedJobs(userId: string, page?: number, limit?: number): Promise<{ jobs: JobWithRecruiter[]; total: number }>;
   isSavedJob(userId: string, jobId: string): Promise<boolean>;
   saveJob(userId: string, jobId: string): Promise<SavedJob>;
   unsaveJob(userId: string, jobId: string): Promise<void>;
@@ -1207,7 +1215,7 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async getJobById(id: string): Promise<JobWithRecruiter | undefined> {
+  async getJob(id: string): Promise<JobWithRecruiter | undefined> {
     const [result] = await db
       .select({
         job: jobs,
@@ -1247,8 +1255,8 @@ export class DatabaseStorage implements IStorage {
       .where(eq(jobs.id, id));
   }
 
-  async getRecruiterJobs(recruiterId: string, page: number = 1, limit: number = 20): Promise<{ jobs: JobWithRecruiter[]; total: number }> {
-    const baseQuery = db
+  async getJobsByRecruiter(recruiterId: string): Promise<JobWithRecruiter[]> {
+    const jobsResult = await db
       .select({
         job: jobs,
         recruiter: users,
@@ -1258,25 +1266,10 @@ export class DatabaseStorage implements IStorage {
       .where(eq(jobs.recruiterId, recruiterId))
       .orderBy(desc(jobs.createdAt));
 
-    const countQuery = db
-      .select({ count: sql`count(*)` })
-      .from(jobs)
-      .where(eq(jobs.recruiterId, recruiterId));
-
-    const [jobsResult, countResult] = await Promise.all([
-      baseQuery.limit(limit).offset((page - 1) * limit),
-      countQuery
-    ]);
-
-    const jobsWithDetails = jobsResult.map(row => ({
+    return jobsResult.map(row => ({
       ...row.job,
       recruiter: row.recruiter!,
     }));
-
-    return {
-      jobs: jobsWithDetails,
-      total: Number(countResult[0].count),
-    };
   }
 
   // Job application operations
