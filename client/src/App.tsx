@@ -26,6 +26,8 @@ import Profile from "@/pages/profile";
 import UserProfile from "@/pages/user-profile";
 import MyPosts from "@/pages/my-posts";
 import WritePost from "@/pages/write-post";
+import AiNews from "@/pages/ai-news";
+import AiNewsDetail from "@/pages/ai-news-detail";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -37,6 +39,8 @@ function Router() {
       <Route path="/posts/:id" component={PostDetail} />
       <Route path="/news" component={News} />
       <Route path="/blogs" component={Blogs} />
+      <Route path="/ai-news" component={AiNews} />
+      <Route path="/ai-news/:slug" component={AiNewsDetail} />
       <Route path="/jobs" component={Jobs} />
       <Route path="/resumes" component={Resumes} />
       <Route path="/companies" component={Companies} />

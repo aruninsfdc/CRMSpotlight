@@ -114,6 +114,9 @@ export function Header() {
                         <ListItem href="/news" title="Industry News">
                           Latest CRM industry developments and product releases
                         </ListItem>
+                        <ListItem href="/ai-news" title="AI News">
+                          Daily AI-generated CRM industry insights and trends
+                        </ListItem>
                         <ListItem href="/blogs" title="Thought Leadership">
                           Expert insights and professional perspectives on CRM
                         </ListItem>

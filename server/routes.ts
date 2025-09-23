@@ -836,6 +836,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI News routes
+  app.get('/api/ai-news', async (req, res) => {
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 10;
+      const published = req.query.published !== 'false'; // Default to true for public API
+      const featured = req.query.featured === 'true';
+
+      const result = await storage.getAiNews(page, limit, published, featured);
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching AI news:", error);
+      res.status(500).json({ message: "Failed to fetch AI news" });
+    }
+  });
+
+  app.get('/api/ai-news/:slug', async (req, res) => {
+    try {
+      const aiNews = await storage.getAiNewsBySlug(req.params.slug);
+      
+      if (!aiNews) {
+        return res.status(404).json({ message: "AI News article not found" });
+      }
+
+      res.json(aiNews);
+    } catch (error) {
+      console.error("Error fetching AI news article:", error);
+      res.status(500).json({ message: "Failed to fetch AI news article" });
+    }
+  });
+
+  app.delete('/api/ai-news/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      await storage.deleteAiNews(req.params.id);
+      res.json({ message: "AI News deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting AI news:", error);
+      res.status(500).json({ message: "Failed to delete AI news" });
+    }
+  });
+
+  // AI News generation route (admin only)
+  app.post('/api/ai-news/generate', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { aiNewsService } = await import('./aiNewsService');
+      const generated = await aiNewsService.generateNewsIfNeeded();
+      
+      if (generated) {
+        res.json({ message: "AI news generated successfully" });
+      } else {
+        res.json({ message: "AI news already generated today" });
+      }
+    } catch (error) {
+      console.error("Error generating AI news:", error);
+      res.status(500).json({ message: "Failed to generate AI news" });
+    }
+  });
+
   // Public user profile route
   app.get('/api/users/:id', async (req, res) => {
     try {

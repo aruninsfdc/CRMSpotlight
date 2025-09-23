@@ -1,15 +1,14 @@
-import { GoogleGenerativeAI } from "@google/genai";
 import { storage } from "./storage";
 
 export class AINewsService {
-  private genAI: GoogleGenerativeAI;
+  private apiKey: string;
   
   constructor() {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       throw new Error("GEMINI_API_KEY environment variable is required");
     }
-    this.genAI = new GoogleGenerativeAI(apiKey);
+    this.apiKey = apiKey;
   }
 
   private createSlug(title: string): string {
@@ -45,9 +44,16 @@ export class AINewsService {
     const selectedTopic = topics[Math.floor(Math.random() * topics.length)];
 
     try {
-      const model = this.genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-      const prompt = `You are a professional CRM industry journalist. Write a comprehensive, informative news article about "${selectedTopic}".
+      // Use direct API call to Gemini
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${this.apiKey}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: `You are a professional CRM industry journalist. Write a comprehensive, informative news article about "${selectedTopic}".
 
 Requirements:
 - Write in a professional, informative tone
@@ -64,21 +70,28 @@ Format your response as JSON with this exact structure:
   "content": "Full article content in HTML format with proper <p>, <h3>, <ul>, <li> tags"
 }
 
-Make sure the content is original, engaging, and provides real value to CRM professionals.`;
+Make sure the content is original, engaging, and provides real value to CRM professionals.`
+            }]
+          }]
+        })
+      });
 
-      const result = await model.generateContent(prompt);
-      const response = await result.response;
-      const text = response.text();
+      if (!response.ok) {
+        throw new Error(`Gemini API error: ${response.status} ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      const generatedText = data.candidates[0].content.parts[0].text;
 
       // Parse the JSON response
-      const cleanText = text.replace(/```json\n?|\n?```/g, '').trim();
+      const cleanText = generatedText.replace(/```json\n?|\n?```/g, '').trim();
       let articleData;
       
       try {
         articleData = JSON.parse(cleanText);
       } catch (parseError) {
         console.error("Failed to parse AI response as JSON:", parseError);
-        console.log("Raw response:", text);
+        console.log("Raw response:", generatedText);
         throw new Error("Failed to parse AI response");
       }
 

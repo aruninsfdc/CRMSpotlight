@@ -3,6 +3,7 @@ import {
   categories,
   posts,
   news,
+  aiNews,
   jobs,
   jobApplications,
   userProfiles,
@@ -19,6 +20,8 @@ import {
   type InsertPost,
   type News,
   type InsertNews,
+  type AiNews,
+  type InsertAiNews,
   type Job,
   type InsertJob,
   type JobApplication,
@@ -104,6 +107,15 @@ export interface IStorage {
   createNews(newsItem: InsertNews): Promise<News>;
   updateNews(id: string, newsItem: Partial<InsertNews>): Promise<News>;
   deleteNews(id: string): Promise<void>;
+
+  // AI News operations
+  getAiNews(page?: number, limit?: number, published?: boolean, featured?: boolean): Promise<{ aiNews: AiNews[]; total: number }>;
+  getAiNewsById(id: string): Promise<AiNews | undefined>;
+  getAiNewsBySlug(slug: string): Promise<AiNews | undefined>;
+  createAiNews(newsItem: InsertAiNews): Promise<AiNews>;
+  updateAiNews(id: string, newsItem: Partial<InsertAiNews>): Promise<AiNews>;
+  deleteAiNews(id: string): Promise<void>;
+  getAiNewsByDateRange(startDate: Date, endDate: Date): Promise<AiNews[]>;
 
   // Job operations
   getJobs(page?: number, limit?: number, search?: string, jobType?: string, experience?: string, isActive?: boolean): Promise<{ jobs: JobWithRecruiter[]; total: number }>;
@@ -1025,6 +1037,89 @@ export class DatabaseStorage implements IStorage {
     }
 
     return updatedNews;
+  }
+
+  // AI News operations
+  async getAiNews(page = 1, limit = 10, published?: boolean, featured?: boolean): Promise<{ aiNews: AiNews[]; total: number }> {
+    let conditions = [];
+    
+    if (published !== undefined) {
+      conditions.push(eq(aiNews.published, published));
+    }
+    
+    if (featured !== undefined) {
+      conditions.push(eq(aiNews.featured, featured));
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+    
+    const aiNewsItems = await db
+      .select()
+      .from(aiNews)
+      .where(whereClause)
+      .orderBy(desc(aiNews.publishedAt))
+      .limit(limit)
+      .offset((page - 1) * limit);
+
+    const [{ total }] = await db
+      .select({ total: count() })
+      .from(aiNews)
+      .where(whereClause);
+
+    return { aiNews: aiNewsItems, total };
+  }
+
+  async getAiNewsById(id: string): Promise<AiNews | undefined> {
+    const [result] = await db.select().from(aiNews).where(eq(aiNews.id, id));
+    return result;
+  }
+
+  async getAiNewsBySlug(slug: string): Promise<AiNews | undefined> {
+    const [result] = await db.select().from(aiNews).where(eq(aiNews.slug, slug));
+    return result;
+  }
+
+  async createAiNews(newsItem: InsertAiNews): Promise<AiNews> {
+    const [newAiNews] = await db.insert(aiNews).values(newsItem).returning();
+    return newAiNews;
+  }
+
+  async updateAiNews(id: string, newsItem: Partial<InsertAiNews>): Promise<AiNews> {
+    const [updatedAiNews] = await db
+      .update(aiNews)
+      .set(newsItem)
+      .where(eq(aiNews.id, id))
+      .returning();
+
+    if (!updatedAiNews) {
+      throw new Error(`AI News with id ${id} not found`);
+    }
+
+    return updatedAiNews;
+  }
+
+  async deleteAiNews(id: string): Promise<void> {
+    const deletedAiNews = await db
+      .delete(aiNews)
+      .where(eq(aiNews.id, id))
+      .returning();
+
+    if (deletedAiNews.length === 0) {
+      throw new Error(`AI News with id ${id} not found`);
+    }
+  }
+
+  async getAiNewsByDateRange(startDate: Date, endDate: Date): Promise<AiNews[]> {
+    const results = await db
+      .select()
+      .from(aiNews)
+      .where(and(
+        sql`${aiNews.generatedAt} >= ${startDate}`,
+        sql`${aiNews.generatedAt} <= ${endDate}`
+      ))
+      .orderBy(desc(aiNews.generatedAt));
+
+    return results;
   }
 
   // Job operations
