@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,6 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
 import { 
   Search, MapPin, Clock, DollarSign, Building, Users, 
   Bookmark, BookmarkCheck, Eye, Filter, Plus
@@ -22,6 +25,8 @@ interface JobsResponse {
 
 export default function Jobs() {
   const { user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("browse");
   const [searchQuery, setSearchQuery] = useState("");
   const [location, setLocation] = useState("");
@@ -30,6 +35,24 @@ export default function Jobs() {
   const [crmTools, setCrmTools] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [savedJobIds, setSavedJobIds] = useState<Set<string>>(new Set());
+
+  // Job posting form state
+  const [newJob, setNewJob] = useState({
+    title: "",
+    company: "",
+    location: "",
+    description: "",
+    requirements: "",
+    jobType: "full-time",
+    experience: "",
+    salaryMin: "",
+    salaryMax: "",
+    currency: "USD",
+    crmTools: [] as string[],
+    contactEmail: "",
+    isActive: true
+  });
+  const [toolInput, setToolInput] = useState("");
 
   // Fetch jobs with filters
   const { data: jobsData, isLoading: jobsLoading } = useQuery({
@@ -116,6 +139,82 @@ export default function Jobs() {
     } catch (error) {
       console.error('Error saving job:', error);
     }
+  };
+
+  // Handle posting a new job
+  const handlePostJob = async () => {
+    if (!user || user.userRole !== 'recruiter') {
+      toast({
+        title: "Error",
+        description: "Only recruiters can post jobs",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      const jobData = {
+        ...newJob,
+        salaryMin: newJob.salaryMin ? parseInt(newJob.salaryMin) : undefined,
+        salaryMax: newJob.salaryMax ? parseInt(newJob.salaryMax) : undefined,
+        recruiterId: user.id
+      };
+
+      await apiRequest('/api/jobs', {
+        method: 'POST',
+        body: JSON.stringify(jobData)
+      });
+
+      toast({
+        title: "Success",
+        description: "Job posted successfully!"
+      });
+
+      // Reset form
+      setNewJob({
+        title: "",
+        company: "",
+        location: "",
+        description: "",
+        requirements: "",
+        jobType: "full-time",
+        experience: "",
+        salaryMin: "",
+        salaryMax: "",
+        currency: "USD",
+        crmTools: [],
+        contactEmail: "",
+        isActive: true
+      });
+
+      // Refresh jobs list
+      queryClient.invalidateQueries({ queryKey: ['/api/jobs'] });
+      setActiveTab("browse");
+    } catch (error) {
+      console.error('Error posting job:', error);
+      toast({
+        title: "Error",
+        description: "Failed to post job",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const addCrmTool = () => {
+    if (toolInput && !newJob.crmTools.includes(toolInput)) {
+      setNewJob(prev => ({
+        ...prev,
+        crmTools: [...prev.crmTools, toolInput]
+      }));
+      setToolInput("");
+    }
+  };
+
+  const removeCrmTool = (tool: string) => {
+    setNewJob(prev => ({
+      ...prev,
+      crmTools: prev.crmTools.filter(t => t !== tool)
+    }));
   };
 
   const formatSalary = (min?: number, max?: number, currency = 'USD') => {
@@ -418,12 +517,183 @@ export default function Jobs() {
                 Post a New Job
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground mb-4">
-                Share your job opening with our community of CRM professionals.
-              </p>
-              <Button data-testid="create-job-posting">
-                Create Job Posting
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="job-title">Job Title *</Label>
+                  <Input
+                    id="job-title"
+                    placeholder="e.g. Senior CRM Manager"
+                    value={newJob.title}
+                    onChange={(e) => setNewJob(prev => ({ ...prev, title: e.target.value }))}
+                    data-testid="input-job-title"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="company">Company *</Label>
+                  <Input
+                    id="company"
+                    placeholder="Company name"
+                    value={newJob.company}
+                    onChange={(e) => setNewJob(prev => ({ ...prev, company: e.target.value }))}
+                    data-testid="input-company"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="job-location">Location *</Label>
+                  <Input
+                    id="job-location"
+                    placeholder="e.g. New York, NY or Remote"
+                    value={newJob.location}
+                    onChange={(e) => setNewJob(prev => ({ ...prev, location: e.target.value }))}
+                    data-testid="input-location"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="job-type-select">Job Type *</Label>
+                  <Select value={newJob.jobType} onValueChange={(value) => setNewJob(prev => ({ ...prev, jobType: value }))}>
+                    <SelectTrigger id="job-type-select" data-testid="select-job-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="full-time">Full-time</SelectItem>
+                      <SelectItem value="part-time">Part-time</SelectItem>
+                      <SelectItem value="contract">Contract</SelectItem>
+                      <SelectItem value="remote">Remote</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="experience-select">Experience Level</Label>
+                  <Select value={newJob.experience} onValueChange={(value) => setNewJob(prev => ({ ...prev, experience: value }))}>
+                    <SelectTrigger id="experience-select" data-testid="select-experience">
+                      <SelectValue placeholder="Select level" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="entry">Entry Level</SelectItem>
+                      <SelectItem value="mid">Mid Level</SelectItem>
+                      <SelectItem value="senior">Senior Level</SelectItem>
+                      <SelectItem value="executive">Executive</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="contact-email">Contact Email *</Label>
+                  <Input
+                    id="contact-email"
+                    type="email"
+                    placeholder="contact@company.com"
+                    value={newJob.contactEmail}
+                    onChange={(e) => setNewJob(prev => ({ ...prev, contactEmail: e.target.value }))}
+                    data-testid="input-contact-email"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="description">Job Description *</Label>
+                <Textarea
+                  id="description"
+                  placeholder="Describe the role, responsibilities, and what you're looking for..."
+                  value={newJob.description}
+                  onChange={(e) => setNewJob(prev => ({ ...prev, description: e.target.value }))}
+                  rows={6}
+                  data-testid="textarea-description"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="requirements">Requirements</Label>
+                <Textarea
+                  id="requirements"
+                  placeholder="List the required skills, qualifications, and experience..."
+                  value={newJob.requirements}
+                  onChange={(e) => setNewJob(prev => ({ ...prev, requirements: e.target.value }))}
+                  rows={4}
+                  data-testid="textarea-requirements"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="salary-min">Min Salary</Label>
+                  <Input
+                    id="salary-min"
+                    type="number"
+                    placeholder="50000"
+                    value={newJob.salaryMin}
+                    onChange={(e) => setNewJob(prev => ({ ...prev, salaryMin: e.target.value }))}
+                    data-testid="input-salary-min"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="salary-max">Max Salary</Label>
+                  <Input
+                    id="salary-max"
+                    type="number"
+                    placeholder="100000"
+                    value={newJob.salaryMax}
+                    onChange={(e) => setNewJob(prev => ({ ...prev, salaryMax: e.target.value }))}
+                    data-testid="input-salary-max"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="currency">Currency</Label>
+                  <Select value={newJob.currency} onValueChange={(value) => setNewJob(prev => ({ ...prev, currency: value }))}>
+                    <SelectTrigger id="currency" data-testid="select-currency">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="USD">USD</SelectItem>
+                      <SelectItem value="EUR">EUR</SelectItem>
+                      <SelectItem value="GBP">GBP</SelectItem>
+                      <SelectItem value="INR">INR</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="crm-tools">Required CRM Tools</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="crm-tools"
+                    placeholder="e.g. Salesforce, HubSpot"
+                    value={toolInput}
+                    onChange={(e) => setToolInput(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addCrmTool())}
+                    data-testid="input-crm-tools"
+                  />
+                  <Button type="button" onClick={addCrmTool} variant="secondary" data-testid="button-add-tool">
+                    Add
+                  </Button>
+                </div>
+                {newJob.crmTools.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {newJob.crmTools.map((tool) => (
+                      <Badge key={tool} variant="secondary" className="cursor-pointer" onClick={() => removeCrmTool(tool)}>
+                        {tool} ×
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <Button 
+                onClick={handlePostJob} 
+                disabled={!newJob.title || !newJob.company || !newJob.location || !newJob.description || !newJob.contactEmail}
+                className="w-full"
+                data-testid="button-submit-job"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Post Job
               </Button>
             </CardContent>
           </Card>
