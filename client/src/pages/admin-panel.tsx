@@ -21,6 +21,16 @@ import { RichPostEditor } from "@/components/rich-post-editor";
 import { RichNewsEditor } from "@/components/rich-news-editor";
 import { queryClient } from "@/lib/queryClient";
 
+interface PostsResponse {
+  posts: any[];
+  total: number;
+}
+
+interface NewsResponse {
+  news: any[];
+  total: number;
+}
+
 export default function AdminPanel() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
@@ -61,25 +71,25 @@ export default function AdminPanel() {
     }
   }, [isAuthenticated, isLoading, user, toast]);
 
-  const { data: pendingPostsData, isLoading: loadingPending } = useQuery({
+  const { data: pendingPostsData, isLoading: loadingPending } = useQuery<PostsResponse>({
     queryKey: ['/api/admin/posts/pending'],
     enabled: !!(isAuthenticated && user?.isAdmin),
     retry: false,
   });
 
-  const { data: allPostsData, isLoading: loadingAllPosts } = useQuery({
+  const { data: allPostsData, isLoading: loadingAllPosts } = useQuery<PostsResponse>({
     queryKey: ['/api/admin/posts/all'],
     enabled: !!(isAuthenticated && user?.isAdmin),
     retry: false,
   });
 
-  const { data: newsData, isLoading: loadingNews } = useQuery({
+  const { data: newsData, isLoading: loadingNews } = useQuery<NewsResponse>({
     queryKey: ['/api/admin/news'],
     enabled: !!(isAuthenticated && user?.isAdmin),
     retry: false,
   });
 
-  const { data: pendingNewsData, isLoading: loadingPendingNews } = useQuery({
+  const { data: pendingNewsData, isLoading: loadingPendingNews } = useQuery<NewsResponse>({
     queryKey: ['/api/admin/news/pending'],
     enabled: !!(isAuthenticated && user?.isAdmin),
     retry: false,
