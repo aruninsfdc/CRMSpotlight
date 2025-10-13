@@ -1,0 +1,158 @@
+User Roles
+1. Normal User (Reader/Writer/Job Seeker)
+    * Can sign up, log in, and manage profile.
+    * Can read news/blogs.
+    * Can write and submit posts (for review).
+    * Can upload resume, apply for jobs, and track applications.
+    * Can edit/update their own posts (if not yet published).
+2. Recruiter (Employer)
+    * Can sign up as recruiter.
+    * Can post jobs, view applicants, shortlist candidates.
+    * Can manage job listings (edit/close).
+3. Super User (Admin/Moderator)
+    * Can review submitted posts before publishing.
+    * Can publish/unpublish posts.
+    * Can view all unpublished posts in admin panel.
+    * Can manage reported content.
+    * Can manage users (ban, promote to super user, etc.).
+    * Can manage job listings across the platform.
+
+2. Core Features & Workflows
+Authentication & Profiles
+* Sign Up / Login: Email, Google, LinkedIn.
+* Profile Page:
+    * For normal user → resume upload, posts submitted, jobs applied.
+    * For recruiter → company info, jobs posted, applicants.
+* Dashboard:
+    * Personalized feed of saved jobs, authored posts, etc.
+
+ Blog / News Workflow
+Step 1: Write Post
+* User clicks “Write Post” button.
+* Opens composer window with:
+    * Title field
+    * Rich text editor (bold, italics, lists, links, block quotes, code snippets)
+    * Add image/video option
+    * Tags selection
+Step 2: Submit Post
+* Options:
+    * Save Draft → remains in user’s profile under “My Drafts”
+    * Submit for Review → goes to Admin panel for approval
+Step 3: Review & Publish
+* Super User logs in to Admin Panel
+* Can see all Pending Posts
+* Options:
+    * Publish → visible on site
+    * Reject/Send Back → returned to user with feedback
+* Once published → post appears in:
+    * Public feed (News/Blogs tab)
+    * Author’s profile page
+Step 4: Post Management
+* User can:
+    * Edit and republish drafts/unpublished posts.
+    * View all their published posts in profile.
+* Admin can:
+    * Unpublish any post (moves to unpublished list).
+Job Workflow
+
+For Recruiters:
+1. Recruiter clicks “Post a Job”
+    * Job title, description, required CRM skills, location, salary, etc.
+    * Submit → job is live.
+2. Recruiter views applicants under Applications tab
+    * Can shortlist candidates
+    * Can download resumes
+For Job Seekers:
+1. Browse jobs via Jobs tab (with filters: location, remote, CRM expertise).
+2. Apply → uploads resume or uses existing profile resume.
+3. Track applications under My Applications.
+
+Admin Panel (Super User)
+* Posts Section:
+    * Pending submissions (review, approve, reject).
+    * Published posts (with option to unpublish).
+    * Unpublished posts list.
+* Jobs Section:
+    * Manage job postings (approve, edit, remove).
+* Users Section:
+    * Manage normal users and recruiters.
+* Analytics (optional):
+    * Number of published posts, daily visitors, job activity, etc.
+
+3. UI/UX Flow (Tabs & Navigation)
+Top Navigation (Public)
+* Home | News | Blogs | Jobs | Companies | Resources | Events | Community
+After Login (User Dashboard)
+* Normal User:
+    * My Profile | My Posts | Write Post | My Applications | Saved Jobs
+* Recruiter:
+    * My Profile | Post Job | Manage Jobs | Applications | Shortlisted Candidates
+* Super User (Admin Panel):
+    * Dashboard | Posts | Jobs | Users | Reports
+————
+
+
+
+
+
+1. Blog / Post Submission
+Prompt:
+Implement a post submission system.
+* Logged-in users can click “Write Post” to open a composer.
+* Composer must include Title, Content (rich text editor), Add Image, Tags.
+* User can Save as Draft OR Submit for Review.
+* Submitted posts go into the Admin Panel → Pending Posts list.
+* Super User/Admin can Review → Approve/Publish OR Reject.
+* Published posts appear on News/Blogs and the author’s profile.
+* Super User can Unpublish any post later.
+* Normal users can edit & resubmit drafts/unpublished posts.
+* Fix current issue: “Failed to save post” → Ensure posts are saved in the database correctly with a status: Draft, Pending, Published, Unpublished.
+
+2. CRM Career Hub (Jobs Section)
+Prompt:
+Build a CRM Career Hub with the following tabs:
+1. Browse Jobs – list all jobs with filters (location, remote, CRM tool expertise, experience level).
+2. Post a Job – for recruiters. Form should have job title, description, location, salary, required skills. Save job to database.
+3. Saved Jobs – allow logged-in users to bookmark jobs. Bookmarked jobs appear in this tab.
+4. My Applications (optional) – show jobs the user has applied to and their status.
+* Recruiters should be able to view applicants and shortlist candidates.
+* Shortlisted candidates should appear in a recruiter-only tab: Shortlisted.
+* Fix current issue: ensure Browse Jobs, Post a Job, Saved Jobs tabs are working and pulling data correctly from the database.
+
+3. Daily AI-Generated CRM News
+Prompt:
+Add a new Daily AI News tab in the navigation bar.
+* This should automatically generate daily CRM industry news articles using an AI model.
+* Each article should include: headline, summary, full article text, image.
+* Save these AI-generated posts in a separate “AI News” category in the database.
+* Users can read AI News just like normal posts, but they cannot edit/submit these.
+* Super User/Admin should be able to delete or unpublish AI news if needed.
+* AI News should refresh automatically every 24 hours (cron job / scheduled task).
+
+4. Navigation & Tabs
+Prompt:
+Ensure the top navigation has the following tabs:
+* Home
+* News (Industry News, Thought Leadership, Saved Articles)
+* Blogs (user-generated posts)
+* Daily AI News (auto-generated CRM articles)
+* Careers (CRM Career Hub) → Browse Jobs, Post a Job, Saved Jobs
+* Resources
+* Community
+* Contact
+* Search
+* Profile Dropdown (My Profile, My Posts, My Applications, Logout)
+
+5. Admin Panel
+Prompt:
+Create an Admin Panel for Super Users with the following features:
+* Posts Management → view Pending, Published, Unpublished posts. Approve/Reject/Unpublish posts.
+* Jobs Management → view all posted jobs, edit/remove jobs.
+* Users Management → view all users, ban/unban, promote to recruiter/super user.
+* AI News Management → view/delete daily AI-generated CRM news.
+* Reports (optional) → show number of published posts, daily active users, job postings.
+
+6. Fix Current Issues
+* Failed to Save Post (User Mode): Ensure the post submission API correctly stores posts with status = draft or status = pending. Validate input fields before saving.
+* CRM Career Hub Tabs Not Working: Make sure routing is set up correctly. BrowseJobs, PostJob, and SavedJobs must connect to backend endpoints.
+* Daily AI News Tab: Add new navigation tab + backend job to fetch/generate AI news daily.
